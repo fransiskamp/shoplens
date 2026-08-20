@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        ShopLens — Dashboard Rekomendasi Produk
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+
+</head>
+
+
+<body>
+
+<div class="page">
+
+
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+
+    <header class="hero">
+
+        <div class="brand-mark">
+
+            <div class="brand-icon">
+                S
+            </div>
+
+            <span>
+                SHOPLENS
+            </span>
+
+        </div>
+
+
+        <div class="hero-content">
+
+            <p class="eyebrow">
+                SISTEM REKOMENDASI PRODUK
+            </p>
+
+
+            <h1>
+                Temukan produk yang
+                <span>paling sesuai.</span>
+            </h1>
+
+
+            <p class="hero-description">
+
+                Sistem rekomendasi berbasis konten yang menemukan
+                produk serupa berdasarkan karakteristik produk,
+                kategori, subkategori, deskripsi, dan merek.
+
+            </p>
+
+        </div>
+
+    </header>
+
+
+
+    <!-- =====================================================
+         STATISTICS
+    ====================================================== -->
+
+    <section class="stats-grid">
+
+
+        <div class="stat-card featured">
+
+            <span>
+                Jumlah Produk
+            </span>
+
+            <strong>
+                {{ total_products }}
+            </strong>
+
+            <small>
+                Produk dalam dataset
+            </small>
+
+        </div>
+
+
+
+        <div class="stat-card">
+
+            <span>
+                Jumlah Rekomendasi
+            </span>
+
+            <strong>
+                {{ total_recommendations }}
+            </strong>
+
+            <small>
+                Pasangan rekomendasi
+            </small>
+
+        </div>
+
+
+
+        <div class="stat-card">
+
+            <span>
+                Precision@1
+            </span>
+
+            <strong>
+                {{ precision_at_1 }}
+            </strong>
+
+            <small>
+                Akurasi rekomendasi pertama
+            </small>
+
+        </div>
+
+
+
+        <div class="stat-card">
+
+            <span>
+                Precision@5
+            </span>
+
+            <strong>
+                {{ precision_at_5 }}
+            </strong>
+
+            <small>
+                Akurasi 5 rekomendasi
+            </small>
+
+        </div>
+
+
+
+        <div class="stat-card">
+
+            <span>
+                Subkategori@5
+            </span>
+
+            <strong>
+                {{ subcategory_precision_at_5 }}
+            </strong>
+
+            <small>
+                Kesesuaian subkategori
+            </small>
+
+        </div>
+
+
+
+        <div class="stat-card">
+
+            <span>
+                Kesesuaian Kategori
+            </span>
+
+            <strong>
+                {{ category_overlap }}
+            </strong>
+
+            <small>
+                Kesesuaian kategori utama
+            </small>
+
+        </div>
+
+
+    </section>
+
+
+
+    <!-- =====================================================
+         RECOMMENDATION ENGINE
+    ====================================================== -->
+
+    <section class="engine-section">
+
+
+        <div class="section-header">
+
+            <div>
+
+                <p class="eyebrow">
+                    MESIN REKOMENDASI
+                </p>
+
+                <h2>
+                    Cari Produk Serupa
+                </h2>
+
+                <p>
+                    Pilih produk untuk melihat lima rekomendasi
+                    dengan tingkat kemiripan tertinggi.
+                </p>
+
+            </div>
+
+
+            <div class="engine-badge">
+
+                <span class="status-dot"></span>
+
+                Sistem Aktif
+
+            </div>
+
+        </div>
+
+
+
+        <form
+            method="GET"
+            action="/"
+            class="search-form"
+        >
+
+
+            <div class="select-wrapper">
+
+                <select
+                    name="product_id"
+                    required
+                >
+
+                    <option value="">
+                        Pilih produk...
+                    </option>
+
+
+                    {% for product in products %}
+
+                    <option
+                        value="{{ product.product_id }}"
+                        {% if product.product_id|string == selected_product_id|string %}
+                            selected
+                        {% endif %}
+                    >
+
+                        {{ product.product_title }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+
+            <button type="submit">
+
+                Lihat Rekomendasi
+
+                <span>
+                    →
+                </span>
+
+            </button>
+
+
+        </form>
+
+    </section>
+
+
+
+    {% if selected_product %}
+
+
+    <!-- =====================================================
+         SELECTED PRODUCT
+    ====================================================== -->
+
+    <section class="selected-section">
+
+
+        <div class="section-header">
+
+
+            <div>
+
+                <p class="eyebrow">
+                    PRODUK DIPILIH
+                </p>
+
+
+                <!-- FIX:
+                     Jangan tampilkan {{ selected_product }}
+                     karena itu dictionary.
+                -->
+
+                <h2>
+                    {{ selected_product.product_title }}
+                </h2>
+
+
+                <div class="selected-meta">
+
+
+                    {% if selected_product.brand %}
+
+                    <span class="tag brand">
+                        {{ selected_product.brand }}
+                    </span>
+
+                    {% endif %}
+
+
+
+                    {% if selected_product.category %}
+
+                    <span class="tag">
+                        {{ selected_product.category }}
+                    </span>
+
+                    {% endif %}
+
+
+
+                    {% if selected_product.subcategory %}
+
+                    <span class="tag">
+                        {{ selected_product.subcategory }}
+                    </span>
+
+                    {% endif %}
+
+
+                </div>
+
+
+                <p>
+
+                    Produk ini digunakan sebagai dasar pencarian
+                    produk yang memiliki karakteristik serupa.
+
+                </p>
+
+            </div>
+
+
+            <div class="selected-badge">
+
+                Produk Acuan
+
+            </div>
+
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =====================================================
+         TOP RECOMMENDATIONS
+    ====================================================== -->
+
+    <section class="recommendations-section">
+
+
+        <div class="section-header">
+
+
+            <div>
+
+                <p class="eyebrow">
+                    HASIL REKOMENDASI
+                </p>
+
+                <h2>
+                    5 Produk Teratas
+                </h2>
+
+                <p>
+
+                    Diurutkan berdasarkan tingkat kemiripan
+                    dari yang paling tinggi.
+
+                </p>
+
+            </div>
+
+
+            {% if recommendations %}
+
+            <div class="result-count">
+
+                {{ recommendations|length }}
+                hasil
+
+            </div>
+
+            {% endif %}
+
+
+        </div>
+
+
+
+        {% if recommendations %}
+
+
+        <div class="recommendation-list">
+
+
+            {% for item in recommendations %}
+
+
+            <article class="recommendation-card">
+
+
+                <!-- RANK -->
+
+                <div class="rank-column">
+
+                    <span class="rank-label">
+                        RANK
+                    </span>
+
+
+                    <div
+                        class="rank
+                        {% if loop.index == 1 %}
+                            rank-first
+                        {% endif %}"
+                    >
+
+                        {{ loop.index }}
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- PRODUCT INFORMATION -->
+
+                <div class="recommendation-main">
+
+
+                    <h3>
+
+                        {{ item.recommended_product }}
+
+                    </h3>
+
+
+                    <div class="meta">
+
+
+                        {% if item.recommended_brand %}
+
+                        <span class="tag brand">
+
+                            {{ item.recommended_brand }}
+
+                        </span>
+
+                        {% endif %}
+
+
+
+                        {% if item.recommended_category %}
+
+                        <span class="tag">
+
+                            {{ item.recommended_category }}
+
+                        </span>
+
+                        {% endif %}
+
+
+
+                        {% if item.recommended_subcategory %}
+
+                        <span class="tag">
+
+                            {{ item.recommended_subcategory }}
+
+                        </span>
+
+                        {% endif %}
+
+
+                    </div>
+
+
+                </div>
+
+
+
+                <!-- SIMILARITY -->
+
+                <div class="similarity-column">
+
+
+                    <div class="similarity-header">
+
+                        <span>
+                            Tingkat Kemiripan
+                        </span>
+
+
+                        <strong>
+
+                            {{ "%.4f"|format(item.similarity_score) }}
+
+                        </strong>
+
+                    </div>
+
+
+
+                    <div class="progress-track">
+
+                        <div
+                            class="progress-bar"
+                            style="
+                                width:
+                                {{ (item.similarity_score * 100)|round(1) }}%;
+                            "
+                        >
+                        </div>
+
+                    </div>
+
+
+
+                    <small>
+
+                        {{ (item.similarity_score * 100)|round(1) }}%
+                        kemiripan
+
+                    </small>
+
+
+                </div>
+
+
+            </article>
+
+
+            {% endfor %}
+
+
+        </div>
+
+
+
+        <!-- =================================================
+             WHY RECOMMENDED
+        ================================================== -->
+
+        <div class="explanation-card">
+
+
+            <div class="explanation-icon">
+                ✦
+            </div>
+
+
+            <div class="explanation-content">
+
+
+                <p class="eyebrow">
+                    CARA KERJA REKOMENDASI
+                </p>
+
+
+                <h3>
+                    Mengapa produk ini direkomendasikan?
+                </h3>
+
+
+                <p>
+
+                    ShopLens membandingkan karakteristik produk
+                    acuan dengan produk lain menggunakan beberapa
+                    atribut. Produk dengan tingkat kemiripan
+                    tertinggi akan ditempatkan pada urutan
+                    rekomendasi teratas.
+
+                </p>
+
+
+            </div>
+
+
+        </div>
+
+
+
+        {% else %}
+
+
+        <!-- EMPTY STATE -->
+
+        <div class="empty-state">
+
+
+            <div class="empty-icon">
+                ?
+            </div>
+
+
+            <h3>
+                Belum ada rekomendasi
+            </h3>
+
+
+            <p>
+
+                Belum ditemukan rekomendasi
+                untuk produk yang dipilih.
+
+            </p>
+
+
+        </div>
+
+
+        {% endif %}
+
+
+    </section>
+
+
+    {% endif %}
+
+
+
+    <!-- =====================================================
+         MODEL INFORMATION
+    ====================================================== -->
+
+    <section class="model-section">
+
+
+        <div class="model-intro">
+
+
+            <p class="eyebrow">
+                TENTANG SISTEM
+            </p>
+
+
+            <h2>
+                Rekomendasi Berbasis Konten
+            </h2>
+
+
+            <p>
+
+                ShopLens menggunakan pendekatan
+                <strong>
+                    Content-Based Recommendation
+                </strong>
+                untuk menemukan produk yang memiliki
+                karakteristik serupa berdasarkan atribut produk.
+
+            </p>
+
+
+        </div>
+
+
+
+        <div class="weights">
+
+
+            <div class="weight-item">
+
+                <div class="weight-top">
+
+                    <span>
+                        Judul Produk
+                    </span>
+
+                    <strong>
+                        45%
+                    </strong>
+
+                </div>
+
+
+                <div class="weight-track">
+
+                    <div
+                        class="weight-fill"
+                        style="width: 45%;"
+                    >
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="weight-item">
+
+                <div class="weight-top">
+
+                    <span>
+                        Deskripsi
+                    </span>
+
+                    <strong>
+                        20%
+                    </strong>
+
+                </div>
+
+
+                <div class="weight-track">
+
+                    <div
+                        class="weight-fill"
+                        style="width: 20%;"
+                    >
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="weight-item">
+
+                <div class="weight-top">
+
+                    <span>
+                        Subkategori
+                    </span>
+
+                    <strong>
+                        20%
+                    </strong>
+
+                </div>
+
+
+                <div class="weight-track">
+
+                    <div
+                        class="weight-fill"
+                        style="width: 20%;"
+                    >
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="weight-item">
+
+                <div class="weight-top">
+
+                    <span>
+                        Kategori Utama
+                    </span>
+
+                    <strong>
+                        10%
+                    </strong>
+
+                </div>
+
+
+                <div class="weight-track">
+
+                    <div
+                        class="weight-fill"
+                        style="width: 10%;"
+                    >
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="weight-item">
+
+                <div class="weight-top">
+
+                    <span>
+                        Merek
+                    </span>
+
+                    <strong>
+                        5%
+                    </strong>
+
+                </div>
+
+
+                <div class="weight-track">
+
+                    <div
+                        class="weight-fill"
+                        style="width: 5%;"
+                    >
+                    </div>
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =====================================================
+         FOOTER
+    ====================================================== -->
+
+    <footer>
+
+
+        <div class="footer-brand">
+            SHOPLENS
+        </div>
+
+
+        <p>
+            Sistem Rekomendasi Produk Berbasis Konten
+        </p>
+
+
+    </footer>
+
+
+</div>
+
+</body>
+
+</html>
