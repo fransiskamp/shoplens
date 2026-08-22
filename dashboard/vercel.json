@@ -1,0 +1,13 @@
+{
+  "functions": {
+    "dashboard/app.py": {
+      "runtime": "vercel-python@3.0.0"
+    }
+  },
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "dashboard/app.py"
+    }
+  ]
+}
